@@ -1,0 +1,22 @@
+[General]
+; Maximum pattern length in bytes before triggering fallback
+max_pattern_length = 128
+
+; Maximum backward search distance (bytes) for fallback anchors
+fallback_search_distance = 512
+
+; Minimum pattern length in bytes (must be >= 5)
+min_pattern_length = 5
+
+[Output]
+; Enable/disable individual output formats (1 = enabled, 0 = disabled)
+rva_hex = 1                    ; Include RVA hex line
+module_offset = 1              ; Include module+offset line
+ida_pattern_double_qmark = 1   ; IDA ?? style
+ida_pattern_single_qmark = 1   ; IDA ? style
+x64dbg_mask = 1                ; x64dbg pattern + mask
+cpp_array = 1                  ; C++ constexpr array
+
+[Notification]
+; Notification display duration in milliseconds (0 = use CE default)
+duration_ms = 3000

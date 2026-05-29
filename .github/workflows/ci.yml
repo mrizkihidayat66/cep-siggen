@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: 'Create a GitHub Release with DLL artifacts'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+      version:
+        description: 'Release version tag (e.g. v1.0.0)'
+        required: false
+        default: 'v1.0.0'
+        type: string
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        arch: [Win32, x64]
+        config: [Debug, Release]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure CMake (${{ matrix.arch }} ${{ matrix.config }})
+        run: cmake -B build/build-win/${{ matrix.arch == 'Win32' && 'x86' || 'x64' }} -A ${{ matrix.arch }}
+
+      - name: Build
+        run: cmake --build build/build-win/${{ matrix.arch == 'Win32' && 'x86' || 'x64' }} --config ${{ matrix.config }}
+
+      - name: Run Tests
+        working-directory: build/build-win/${{ matrix.arch == 'Win32' && 'x86' || 'x64' }}
+        run: ctest -C ${{ matrix.config }} --output-on-failure
+
+      - name: Upload DLL artifact
+        if: matrix.config == 'Release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cep-siggen-${{ matrix.arch }}
+          path: build/bin/Release/*.dll
+
+  release:
+    needs: build
+    runs-on: windows-latest
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.create_release == 'true'
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download x86 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: cep-siggen-Win32
+          path: release/x86
+
+      - name: Download x64 artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: cep-siggen-x64
+          path: release/x64
+
+      - name: Copy extras
+        run: |
+          Copy-Item cep-siggen.ini.template release/cep-siggen.ini
+          Copy-Item README.md release/
+
+      - name: Package zip
+        run: Compress-Archive -Path release/* -DestinationPath cep-siggen-${{ github.event.inputs.version }}.zip
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.version }}
+          name: CEP-SigGen ${{ github.event.inputs.version }}
+          body: |
+            ## CEP-SigGen ${{ github.event.inputs.version }}
+
+            Cheat Engine signature generator plugin — x86 & x64.
+
+            ### Installation
+            1. Download `cep-siggen-${{ github.event.inputs.version }}.zip`
+            2. Extract and copy the appropriate DLL to your CE plugins folder
+            3. Restart Cheat Engine
+
+            ### Contents
+            - `x86/cep-siggen_x86.dll` — 32-bit plugin
+            - `x64/cep-siggen_x64.dll` — 64-bit plugin
+            - `cep-siggen.ini` — Configuration file
+            - `README.md` — Documentation
+          files: cep-siggen-${{ github.event.inputs.version }}.zip
+          draft: false
+          prerelease: false

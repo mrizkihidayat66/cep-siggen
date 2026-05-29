@@ -1,0 +1,12 @@
+; ─── CEP-SigGen Export Definitions ────────────────────────────────────────────
+; Forces undecorated export names for CE plugin loader compatibility.
+; Without this, MSVC __stdcall decorates exports as _Name@N on x86, which CE
+; cannot resolve, causing it to fall back to .NET detection and fail with
+; "Failed to get the DotNet version" (EDotNetException).
+;
+; The .def file takes precedence over __declspec(dllexport) for export naming.
+
+EXPORTS
+    CEPlugin_GetVersion
+    CEPlugin_InitializePlugin
+    CEPlugin_DisablePlugin
