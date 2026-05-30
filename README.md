@@ -80,7 +80,7 @@ no note is added and the output starts straight at the `RVA` line.
 ```
 RVA              : 0x0029CC9D
 
-Module+Offset    : Audition.exe+0x0029CC9D
+Module+Offset    : game.exe+0x0029CC9D
 
 IDA Pattern (??) : E8 ?? ?? ?? ?? 8B 45 FC
 
@@ -270,7 +270,7 @@ duration_ms = 3000             ; Toast duration in milliseconds
 
 ```powershell
 # Clone
-git clone https://github.com/your-username/cep-siggen.git
+git clone https://github.com/mrizkihidayat66/cep-siggen.git
 cd cep-siggen
 
 # ─── Build x86 ───────────────────────────────────────────────────

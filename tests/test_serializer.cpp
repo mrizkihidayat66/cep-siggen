@@ -77,15 +77,15 @@ TEST_F(SerializerTest, CppArrayFormat) {
 // Test: C++ array format with custom variable name
 TEST_F(SerializerTest, CppArrayCustomName) {
     std::vector<uint8_t> pattern = { 0xE8, 0x8B };
-    auto result = serializer.FormatCppArray(pattern, "Audition_exe_0x0029CC9D");
-    EXPECT_NE(result.find(L"constexpr uint8_t Audition_exe_0x0029CC9D[] = {"),
+    auto result = serializer.FormatCppArray(pattern, "Game_exe_0x0029CC9D");
+    EXPECT_NE(result.find(L"constexpr uint8_t Game_exe_0x0029CC9D[] = {"),
               std::wstring::npos);
     EXPECT_EQ(result.find(L"pattern[]"), std::wstring::npos);
 }
 
 // Test: SanitizeIdentifier replaces invalid chars with '_' and prefixes leading digits
 TEST_F(SerializerTest, SanitizeIdentifier) {
-    EXPECT_EQ(SignatureSerializer::SanitizeIdentifier("Audition.exe"), "Audition_exe");
+    EXPECT_EQ(SignatureSerializer::SanitizeIdentifier("Game.exe"), "Game_exe");
     EXPECT_EQ(SignatureSerializer::SanitizeIdentifier("7zip.dll"), "_7zip_dll");
     EXPECT_EQ(SignatureSerializer::SanitizeIdentifier("clean_name"), "clean_name");
     EXPECT_EQ(SignatureSerializer::SanitizeIdentifier("a b c"), "a_b_c");
@@ -135,8 +135,8 @@ TEST_F(SerializerTest, RVAHexFormat_TargetX86) {
 // Test: Module+offset format with explicit 4-byte target
 TEST_F(SerializerTest, ModuleOffsetFormat_TargetX86) {
     SignatureSerializer ser32({}, 4);
-    auto result = ser32.FormatModuleOffset("Audition.exe", 0x29CC9D);
-    EXPECT_EQ(result, L"Audition.exe+0x0029CC9D");
+    auto result = ser32.FormatModuleOffset("Game.exe", 0x29CC9D);
+    EXPECT_EQ(result, L"Game.exe+0x0029CC9D");
 }
 
 // Test: RVA hex format with explicit 8-byte target (x64 process → 16 hex digits)

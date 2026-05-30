@@ -129,7 +129,7 @@ std::wstring SignatureSerializer::FormatRVAHex(uintptr_t rva) const {
 
 // ─── Format: Module+Offset ──────────────────────────────────────────────────
 // Offset uses same target-aware zero-padding as RVA.
-// Example (x86 target): "Audition.exe+0x0029CC9D"
+// Example (x86 target): "Game.exe+0x0029CC9D"
 
 std::wstring SignatureSerializer::FormatModuleOffset(const std::string& module_name,
                                                       uintptr_t rva) const {
@@ -216,7 +216,7 @@ std::wstring SignatureSerializer::FormatCppArray(const std::vector<uint8_t>& pat
 // Convert an arbitrary string (e.g., module filename) to a valid C++ identifier.
 // Rules: any char outside [A-Za-z0-9_] becomes '_'. If the result starts with
 // a digit, prefix it with '_'.
-// Examples: "Audition.exe" → "Audition_exe"; "7zip.dll" → "_7zip_dll".
+// Examples: "Game.exe" → "Game_exe"; "7zip.dll" → "_7zip_dll".
 
 std::string SignatureSerializer::SanitizeIdentifier(const std::string& s) {
     std::string out;
