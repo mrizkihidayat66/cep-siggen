@@ -1,8 +1,8 @@
 #pragma once
 // ─── Signature Serializer ───────────────────────────────────────────────────
 // Converts raw pattern bytes into various output format strings.
-// Supports 6 formats: RVA hex, module+offset, IDA ?? style, IDA ? style,
-// x64dbg mask, C++ constexpr array.
+// Supports 7 formats: RVA hex, module+offset, Pattern 1 (single ?), Pattern 2 (??),
+// Pattern 3 (\xHH), Mask, C++ constexpr array.
 
 #include "memory_reader.h"
 #include "pattern_generator.h"
@@ -13,24 +13,25 @@
 // ─── Output Format Flags ────────────────────────────────────────────────────
 
 struct OutputFormats {
-    bool rva_hex = true;            // "game.exe+0x1A2B3"
-    bool module_offset = true;      // "game.exe+0x1A2B3"
-    bool ida_double_qmark = true;   // "E8 ?? ?? ?? ?? 8B 45"
-    bool ida_single_qmark = true;   // "E8 ? ? ? ? 8B 45"
-    bool x64dbg_mask = true;        // "E8 ?? ?? ?? ?? 8B 45" with mask "x????x"
-    bool cpp_array = true;          // constexpr uint8_t pattern[] = { 0xE8, ... };
+    bool rva_hex = true;               // "0x0008F836"
+    bool module_offset = true;         // "Audition.exe+0x0008F836"
+    bool pattern_single_qmark = true;  // Pattern 1: "A1 ? ? ? ? 56 3B 07"
+    bool pattern_double_qmark = true;  // Pattern 2: "A1 ?? ?? ?? ?? 56 3B 07"
+    bool pattern_backslash_x = true;   // Pattern 3: "\xA1\xAE\xAE..."
+    bool mask = true;                  // "x????xxx"
+    bool cpp_array = true;             // constexpr uint8_t Foo[] = { ... };
 };
 
 // ─── Serialized Output ──────────────────────────────────────────────────────
 
 struct SerializedSignature {
-    std::wstring rva_hex;           // RVA as hex string
-    std::wstring module_offset;     // Module+offset format
-    std::wstring ida_double_qmark;  // IDA pattern with ??
-    std::wstring ida_single_qmark;  // IDA pattern with ?
-    std::wstring x64dbg_pattern;    // x64dbg pattern string
-    std::wstring x64dbg_mask;       // x64dbg mask string (x/?)
-    std::wstring cpp_array;         // C++ constexpr array
+    std::wstring rva_hex;               // RVA as hex string
+    std::wstring module_offset;         // Module+offset format
+    std::wstring pattern_single_qmark;  // Pattern 1: IDA single ? style
+    std::wstring pattern_double_qmark;  // Pattern 2: IDA ?? style
+    std::wstring pattern_backslash_x;   // Pattern 3: \xHH escape style
+    std::wstring mask;                  // Mask string (x/?)
+    std::wstring cpp_array;             // C++ constexpr array
 
     // Combined clipboard text (all enabled formats)
     std::wstring combined;
@@ -50,10 +51,10 @@ public:
     // Individual format serializers
     std::wstring FormatRVAHex(uintptr_t rva) const;
     std::wstring FormatModuleOffset(const std::string& module_name, uintptr_t rva) const;
-    std::wstring FormatIDADoubleQMark(const std::vector<uint8_t>& pattern) const;
-    std::wstring FormatIDASingleQMark(const std::vector<uint8_t>& pattern) const;
-    std::wstring FormatX64DbgPattern(const std::vector<uint8_t>& pattern) const;
-    std::wstring FormatX64DbgMask(const std::vector<uint8_t>& pattern) const;
+    std::wstring FormatPatternSingleQMark(const std::vector<uint8_t>& pattern) const;
+    std::wstring FormatPatternDoubleQMark(const std::vector<uint8_t>& pattern) const;
+    std::wstring FormatBackslashX(const std::vector<uint8_t>& pattern) const;
+    std::wstring FormatMask(const std::vector<uint8_t>& pattern) const;
     std::wstring FormatCppArray(const std::vector<uint8_t>& pattern,
                                  const std::string& var_name = "pattern") const;
 

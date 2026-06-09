@@ -69,12 +69,14 @@ bool Config::ParseIniFile(const std::string& path) {
         ReadBool(path, "Output", "rva_hex", true);
     s_config.output_formats.module_offset =
         ReadBool(path, "Output", "module_offset", true);
-    s_config.output_formats.ida_double_qmark =
-        ReadBool(path, "Output", "ida_pattern_double_qmark", true);
-    s_config.output_formats.ida_single_qmark =
-        ReadBool(path, "Output", "ida_pattern_single_qmark", true);
-    s_config.output_formats.x64dbg_mask =
-        ReadBool(path, "Output", "x64dbg_mask", true);
+    s_config.output_formats.pattern_single_qmark =
+        ReadBool(path, "Output", "pattern_single_qmark", true);
+    s_config.output_formats.pattern_double_qmark =
+        ReadBool(path, "Output", "pattern_double_qmark", true);
+    s_config.output_formats.pattern_backslash_x =
+        ReadBool(path, "Output", "pattern_backslash_x", true);
+    s_config.output_formats.mask =
+        ReadBool(path, "Output", "mask", true);
     s_config.output_formats.cpp_array =
         ReadBool(path, "Output", "cpp_array", true);
 

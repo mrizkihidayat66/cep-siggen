@@ -27,24 +27,31 @@ protected:
     SignatureSerializer serializer;
 };
 
-// Test: IDA double question mark format
-TEST_F(SerializerTest, IDADoubleQMarkFormat) {
+// Test: Pattern 2 — double question mark format
+TEST_F(SerializerTest, PatternDoubleQMarkFormat) {
     std::vector<uint8_t> pattern = { 0xE8, 0xAE, 0xAE, 0xAE, 0xAE, 0x8B, 0x45 };
-    auto result = serializer.FormatIDADoubleQMark(pattern);
+    auto result = serializer.FormatPatternDoubleQMark(pattern);
     EXPECT_EQ(result, L"E8 ?? ?? ?? ?? 8B 45");
 }
 
-// Test: IDA single question mark format
-TEST_F(SerializerTest, IDASingleQMarkFormat) {
+// Test: Pattern 1 — single question mark format
+TEST_F(SerializerTest, PatternSingleQMarkFormat) {
     std::vector<uint8_t> pattern = { 0xE8, 0xAE, 0xAE, 0xAE, 0xAE, 0x8B, 0x45 };
-    auto result = serializer.FormatIDASingleQMark(pattern);
+    auto result = serializer.FormatPatternSingleQMark(pattern);
     EXPECT_EQ(result, L"E8 ? ? ? ? 8B 45");
 }
 
-// Test: x64dbg mask format
-TEST_F(SerializerTest, X64DbgMaskFormat) {
+// Test: Pattern 3 — backslash-x escape format
+TEST_F(SerializerTest, PatternBackslashXFormat) {
     std::vector<uint8_t> pattern = { 0xE8, 0xAE, 0xAE, 0xAE, 0xAE, 0x8B, 0x45 };
-    auto mask = serializer.FormatX64DbgMask(pattern);
+    auto result = serializer.FormatBackslashX(pattern);
+    EXPECT_EQ(result, L"\\xE8\\xAE\\xAE\\xAE\\xAE\\x8B\\x45");
+}
+
+// Test: Mask format
+TEST_F(SerializerTest, MaskFormat) {
+    std::vector<uint8_t> pattern = { 0xE8, 0xAE, 0xAE, 0xAE, 0xAE, 0x8B, 0x45 };
+    auto mask = serializer.FormatMask(pattern);
     EXPECT_EQ(mask, L"x????xx");
 }
 
@@ -120,7 +127,7 @@ TEST_F(SerializerTest, BlankLineSeparator) {
 // Test: Empty pattern produces empty strings
 TEST_F(SerializerTest, EmptyPattern) {
     std::vector<uint8_t> empty;
-    auto result = serializer.FormatIDADoubleQMark(empty);
+    auto result = serializer.FormatPatternDoubleQMark(empty);
     EXPECT_TRUE(result.empty());
 }
 

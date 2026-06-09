@@ -44,13 +44,15 @@ TEST_F(IntegrationTest, CallInstructionFullPipeline) {
     EXPECT_EQ(pattern[4], 0xAE);
 
     // Step 4: Serialize to all formats
-    auto ida_dq = serializer.FormatIDADoubleQMark(pattern);
-    auto ida_sq = serializer.FormatIDASingleQMark(pattern);
-    auto mask = serializer.FormatX64DbgMask(pattern);
+    auto pat_dq = serializer.FormatPatternDoubleQMark(pattern);
+    auto pat_sq = serializer.FormatPatternSingleQMark(pattern);
+    auto pat_bx = serializer.FormatBackslashX(pattern);
+    auto mask = serializer.FormatMask(pattern);
     auto cpp = serializer.FormatCppArray(pattern);
 
-    EXPECT_EQ(ida_dq, L"E8 ?? ?? ?? ??");
-    EXPECT_EQ(ida_sq, L"E8 ? ? ? ?");
+    EXPECT_EQ(pat_dq, L"E8 ?? ?? ?? ??");
+    EXPECT_EQ(pat_sq, L"E8 ? ? ? ?");
+    EXPECT_EQ(pat_bx, L"\\xE8\\xAE\\xAE\\xAE\\xAE");
     EXPECT_EQ(mask, L"x????");
     EXPECT_NE(cpp.find(L"0xE8"), std::wstring::npos);
     EXPECT_NE(cpp.find(L"0xAE"), std::wstring::npos);
@@ -103,8 +105,8 @@ TEST_F(IntegrationTest, MultiInstructionPattern) {
     EXPECT_EQ(pattern[10], 0xAE);
 
     // Serialize
-    auto ida = serializer.FormatIDADoubleQMark(pattern);
-    EXPECT_EQ(ida, L"55 8B EC 83 EC 20 E8 ?? ?? ?? ??");
+    auto pat = serializer.FormatPatternDoubleQMark(pattern);
+    EXPECT_EQ(pat, L"55 8B EC 83 EC 20 E8 ?? ?? ?? ??");
 }
 
 // Test: Pattern matching with wildcards against a buffer
@@ -159,10 +161,10 @@ TEST_F(IntegrationTest, SerializerCombinedOutput) {
     // C++ Array is multi-line and intentionally not aligned ("C++ Array:").
     EXPECT_NE(output.combined.find(L"RVA"), std::wstring::npos);
     EXPECT_NE(output.combined.find(L"Module+Offset"), std::wstring::npos);
-    EXPECT_NE(output.combined.find(L"IDA Pattern (??)"), std::wstring::npos);
-    EXPECT_NE(output.combined.find(L"IDA Pattern (?)"), std::wstring::npos);
-    EXPECT_NE(output.combined.find(L"x64dbg Pattern"), std::wstring::npos);
-    EXPECT_NE(output.combined.find(L"x64dbg Mask"), std::wstring::npos);
+    EXPECT_NE(output.combined.find(L"Pattern 1"), std::wstring::npos);
+    EXPECT_NE(output.combined.find(L"Pattern 2"), std::wstring::npos);
+    EXPECT_NE(output.combined.find(L"Pattern 3"), std::wstring::npos);
+    EXPECT_NE(output.combined.find(L"Mask"), std::wstring::npos);
     EXPECT_NE(output.combined.find(L"C++ Array:"), std::wstring::npos);
 
     // Colon-aligned separator must be present on the single-line entries.

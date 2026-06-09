@@ -2,7 +2,7 @@
   <h1 align="center">CEP-SigGen</h1>
   <p align="center">
     <strong>Cheat Engine Signature Generator Plugin</strong><br>
-    Generate unique memory byte-patterns directly from CE's disassembler — one click, six formats, clipboard-ready.
+    Generate unique memory byte-patterns directly from CE's disassembler — one click, seven formats, clipboard-ready.
   </p>
 </p>
 
@@ -25,7 +25,7 @@ flowchart LR
     A[Right-click instruction] --> B[Decode & Wildcard]
     B --> C[Generate Pattern]
     C --> D{Unique?}
-    D -->|Yes| E[Serialize 6 formats]
+    D -->|Yes| E[Serialize 7 formats]
     D -->|No| F[Expand / Fallback]
     F --> C
     E --> G[Clipboard + Notify]
@@ -39,7 +39,7 @@ flowchart LR
 | **Smart wildcarding** | Auto-wildcards CALL/JMP displacements, memory operands, large immediates |
 | **Uniqueness scan** | Verifies pattern matches exactly once in the target module |
 | **Fallback search** | If target can't be unique, searches backward for a nearby anchor |
-| **6 output formats** | All copied to clipboard simultaneously (see below) |
+| **7 output formats** | All copied to clipboard simultaneously (see below) |
 | **Dual architecture** | Builds as `cep-siggen_x86.dll` and `cep-siggen_x64.dll` |
 | **Configurable** | INI file for pattern limits, format toggles, notifications |
 
@@ -52,16 +52,16 @@ The single-line entries are **colon-aligned** so values line up in one column
 ```
 RVA              : 0x1A2B3
 Module+Offset    : game.exe+0x1A2B3
-IDA Pattern (??) : E8 ?? ?? ?? ?? 8B 45 FC 83 C0 04
-IDA Pattern (?)  : E8 ? ? ? ? 8B 45 FC 83 C0 04
-x64dbg Pattern   : E8 ?? ?? ?? ?? 8B 45 FC 83 C0 04
-x64dbg Mask      : x????xxxxxxx
+Pattern 1        : E8 ? ? ? ? 8B 45 FC 83 C0 04
+Pattern 2        : E8 ?? ?? ?? ?? 8B 45 FC 83 C0 04
+Pattern 3        : \xE8\xAE\xAE\xAE\xAE\x8B\x45\xFC\x83\xC0\x04
+Mask             : x????xxxxxxx
 C++ Array:
 constexpr uint8_t sig[] = { 0xE8, 0xAE, 0xAE, 0xAE, 0xAE, 0x8B, 0x45, 0xFC, 0x83, 0xC0, 0x04 };
 ```
 
 > `0xAE` = wildcard byte in the C++ array format. The colon column width adapts
-> to the longest enabled label (`IDA Pattern (??)` when all formats are on).
+> to the longest enabled label (`Pattern 2` when all formats are on).
 
 ## Output Scenarios
 
@@ -82,7 +82,7 @@ RVA              : 0x0029CC9D
 
 Module+Offset    : game.exe+0x0029CC9D
 
-IDA Pattern (??) : E8 ?? ?? ?? ?? 8B 45 FC
+Pattern 2        : E8 ?? ?? ?? ?? 8B 45 FC
 
 ...
 ```
@@ -102,7 +102,7 @@ RVA              : 0x00401000
 
 Module+Offset    : game.exe+0x00401000
 
-IDA Pattern (??) : E8 ?? ?? ?? ??
+Pattern 2        : E8 ?? ?? ?? ??
 
 ...
 ```
@@ -126,7 +126,7 @@ RVA              : 0x0000101A
 
 Module+Offset    : game.exe+0x0000101A
 
-IDA Pattern (??) : 55 8B EC
+Pattern 2        : 55 8B EC
 
 ...
 ```
@@ -184,7 +184,7 @@ src/
 ├── pattern_generator.*       Iterative pattern building with uniqueness expansion
 ├── pattern_scanner.*         Chunked module scan (64KB blocks), early-exit on 2nd match
 ├── fallback_finder.*         Backward anchor search (±512 bytes default)
-├── signature_serializer.*    6-format output builder
+├── signature_serializer.*    7-format output builder
 ├── clipboard_manager.*       Win32 clipboard (CF_UNICODETEXT)
 ├── notification.*            CE ShowMessage wrapper (info/error)
 ├── config.*                  INI parser (GetPrivateProfileIntA)
@@ -214,7 +214,7 @@ sequenceDiagram
     Scan-->>Plugin: match_count
 
     alt match_count == 1
-        Plugin->>Plugin: Serialize → 6 formats
+        Plugin->>Plugin: Serialize → 7 formats
         Plugin->>User: Clipboard + notification ✓
     else match_count > 1
         Plugin->>Plugin: Expand pattern (add instructions)
@@ -257,9 +257,10 @@ fallback_search_distance = 512 ; Backward search range (bytes)
 [Output]
 rva_hex = 1                    ; Include RVA hex line
 module_offset = 1              ; Include module+offset line
-ida_pattern_double_qmark = 1   ; IDA ?? style
-ida_pattern_single_qmark = 1   ; IDA ? style
-x64dbg_mask = 1                ; x64dbg pattern + mask
+pattern_single_qmark = 1       ; Pattern 1: "A1 ? ? ? ? 56 3B 07"
+pattern_double_qmark = 1       ; Pattern 2: "A1 ?? ?? ?? ?? 56 3B 07"
+pattern_backslash_x = 1        ; Pattern 3: "\xA1\xAE\xAE\xAE\xAE\x56\x3B\x07"
+mask = 1                       ; Mask: "x????xxx"
 cpp_array = 1                  ; C++ constexpr array
 
 [Notification]

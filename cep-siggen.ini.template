@@ -12,9 +12,10 @@ min_pattern_length = 5
 ; Enable/disable individual output formats (1 = enabled, 0 = disabled)
 rva_hex = 1                    ; Include RVA hex line
 module_offset = 1              ; Include module+offset line
-ida_pattern_double_qmark = 1   ; IDA ?? style
-ida_pattern_single_qmark = 1   ; IDA ? style
-x64dbg_mask = 1                ; x64dbg pattern + mask
+pattern_single_qmark = 1       ; Pattern 1: "A1 ? ? ? ? 56 3B 07"
+pattern_double_qmark = 1       ; Pattern 2: "A1 ?? ?? ?? ?? 56 3B 07"
+pattern_backslash_x = 1        ; Pattern 3: "\xA1\xAE\xAE\xAE\xAE\x56\x3B\x07"
+mask = 1                       ; Mask: "x????xxx"
 cpp_array = 1                  ; C++ constexpr array
 
 [Notification]

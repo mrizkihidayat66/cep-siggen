@@ -27,15 +27,17 @@ SerializedSignature SignatureSerializer::Serialize(const PatternResult& result,
     if (m_formats.module_offset) {
         out.module_offset = FormatModuleOffset(module.name, rva);
     }
-    if (m_formats.ida_double_qmark) {
-        out.ida_double_qmark = FormatIDADoubleQMark(result.bytes);
+    if (m_formats.pattern_single_qmark) {
+        out.pattern_single_qmark = FormatPatternSingleQMark(result.bytes);
     }
-    if (m_formats.ida_single_qmark) {
-        out.ida_single_qmark = FormatIDASingleQMark(result.bytes);
+    if (m_formats.pattern_double_qmark) {
+        out.pattern_double_qmark = FormatPatternDoubleQMark(result.bytes);
     }
-    if (m_formats.x64dbg_mask) {
-        out.x64dbg_pattern = FormatX64DbgPattern(result.bytes);
-        out.x64dbg_mask = FormatX64DbgMask(result.bytes);
+    if (m_formats.pattern_backslash_x) {
+        out.pattern_backslash_x = FormatBackslashX(result.bytes);
+    }
+    if (m_formats.mask) {
+        out.mask = FormatMask(result.bytes);
     }
     if (m_formats.cpp_array) {
         // Build identifier-safe variable name: <module>_0x<padded_rva>
@@ -86,14 +88,14 @@ SerializedSignature SignatureSerializer::Serialize(const PatternResult& result,
         entries.emplace_back(L"RVA", out.rva_hex);
     if (!out.module_offset.empty())
         entries.emplace_back(L"Module+Offset", out.module_offset);
-    if (!out.ida_double_qmark.empty())
-        entries.emplace_back(L"IDA Pattern (??)", out.ida_double_qmark);
-    if (!out.ida_single_qmark.empty())
-        entries.emplace_back(L"IDA Pattern (?)", out.ida_single_qmark);
-    if (!out.x64dbg_pattern.empty()) {
-        entries.emplace_back(L"x64dbg Pattern", out.x64dbg_pattern);
-        entries.emplace_back(L"x64dbg Mask", out.x64dbg_mask);
-    }
+    if (!out.pattern_single_qmark.empty())
+        entries.emplace_back(L"Pattern 1", out.pattern_single_qmark);
+    if (!out.pattern_double_qmark.empty())
+        entries.emplace_back(L"Pattern 2", out.pattern_double_qmark);
+    if (!out.pattern_backslash_x.empty())
+        entries.emplace_back(L"Pattern 3", out.pattern_backslash_x);
+    if (!out.mask.empty())
+        entries.emplace_back(L"Mask", out.mask);
 
     size_t label_width = 0;
     for (const auto& e : entries) {
@@ -140,9 +142,9 @@ std::wstring SignatureSerializer::FormatModuleOffset(const std::string& module_n
     return ss.str();
 }
 
-// ─── Format: IDA Double Question Mark ───────────────────────────────────────
+// ─── Format: Pattern 2 (Double Question Mark) ───────────────────────────────
 
-std::wstring SignatureSerializer::FormatIDADoubleQMark(const std::vector<uint8_t>& pattern) const {
+std::wstring SignatureSerializer::FormatPatternDoubleQMark(const std::vector<uint8_t>& pattern) const {
     std::wostringstream ss;
     for (size_t i = 0; i < pattern.size(); ++i) {
         if (i > 0) ss << L' ';
@@ -156,9 +158,9 @@ std::wstring SignatureSerializer::FormatIDADoubleQMark(const std::vector<uint8_t
     return ss.str();
 }
 
-// ─── Format: IDA Single Question Mark ───────────────────────────────────────
+// ─── Format: Pattern 1 (Single Question Mark) ───────────────────────────────
 
-std::wstring SignatureSerializer::FormatIDASingleQMark(const std::vector<uint8_t>& pattern) const {
+std::wstring SignatureSerializer::FormatPatternSingleQMark(const std::vector<uint8_t>& pattern) const {
     std::wostringstream ss;
     for (size_t i = 0; i < pattern.size(); ++i) {
         if (i > 0) ss << L' ';
@@ -172,16 +174,22 @@ std::wstring SignatureSerializer::FormatIDASingleQMark(const std::vector<uint8_t
     return ss.str();
 }
 
-// ─── Format: x64dbg Pattern ─────────────────────────────────────────────────
+// ─── Format: Pattern 3 (Backslash-x) ────────────────────────────────────────
+// Wildcard (0xAE) stays as \xAE, just like the C++ array format.
+// Example: "\xA1\xAE\xAE\xAE\xAE\x56\x3B\x07"
 
-std::wstring SignatureSerializer::FormatX64DbgPattern(const std::vector<uint8_t>& pattern) const {
-    // x64dbg uses same format as IDA ?? style
-    return FormatIDADoubleQMark(pattern);
+std::wstring SignatureSerializer::FormatBackslashX(const std::vector<uint8_t>& pattern) const {
+    std::wostringstream ss;
+    for (size_t i = 0; i < pattern.size(); ++i) {
+        ss << L"\\x" << std::hex << std::uppercase << std::setw(2) << std::setfill(L'0')
+           << static_cast<unsigned>(pattern[i]);
+    }
+    return ss.str();
 }
 
-// ─── Format: x64dbg Mask ────────────────────────────────────────────────────
+// ─── Format: Mask ───────────────────────────────────────────────────────────
 
-std::wstring SignatureSerializer::FormatX64DbgMask(const std::vector<uint8_t>& pattern) const {
+std::wstring SignatureSerializer::FormatMask(const std::vector<uint8_t>& pattern) const {
     std::wstring mask;
     mask.reserve(pattern.size());
     for (auto byte : pattern) {
